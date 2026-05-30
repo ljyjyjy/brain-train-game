@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>脑力训练营</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    max-width: 800px;
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    background: linear-gradient(90deg, #f7971e, #ffd200);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  .stat-item { text-align: center; }
+  .stat-label { color: rgba(255,255,255,0.5); font-size: 12px; }
+  .stat-value { font-size: 20px; font-weight: 700; color: #ffd200; }
+
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .mode-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    padding: 12px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.3s;
+    text-align: center;
+  }
+  .mode-btn:hover { background: rgba(255,255,255,0.12); }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+    color: #1a1a2e;
+    border-color: transparent;
+    font-weight: 700;
+  }
+  .mode-btn .icon { font-size: 24px; display: block; margin-bottom: 4px; }
+  .mode-btn .label { font-size: 12px; }
+
+  .game-area {
+    background: rgba(0,0,0,0.3);
+    border-radius: 16px;
+    padding: 40px 20px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .game-text {
+    font-size: 48px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .game-text.small { font-size: 32px; }
+  .game-text.large { font-size: 64px; }
+  .game-hint {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    margin-top: 15px;
+  }
+
+  input[type="text"], input[type="number"] {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 24px;
+    text-align: center;
+    width: 200px;
+    outline: none;
+    transition: border-color 0.3s;
+    margin-top: 15px;
+  }
+  input:focus { border-color: #ffd200; }
+
+  .btn {
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+    color: #1a1a2e;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 15px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(247,151,30,0.3); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .btn.secondary:hover { background: rgba(255,255,255,0.2); box-shadow: none; }
+
+  .grid {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .card {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    user-select: none;
+  }
+  .card:hover { background: rgba(255,255,255,0.18); }
+  .card.flipped { background: rgba(255,255,255,0.9); color: #1a1a2e; }
+  .card.matched { background: rgba(76,175,80,0.6); cursor: default; border-color: #4CAF50; }
+  .card.wrong { background: rgba(244,67,54,0.6); border-color: #f44336; }
+
+  .color-btn {
+    width: 100px;
+    height: 100px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+    margin: 5px;
+  }
+  .color-btn:hover { transform: scale(1.05); }
+
+  .reaction-box {
+    width: 100%;
+    height: 200px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.1s;
+    user-select: none;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f7971e, #ffd200);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .result-overlay {
+    display: none;
+    text-align: center;
+    padding: 20px;
+  }
+  .result-overlay.show { display: block; }
+  .result-score { font-size: 72px; font-weight: 800; color: #ffd200; }
+  .result-msg { font-size: 18px; color: rgba(255,255,255,0.7); margin: 10px 0 20px; }
+  .result-detail { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.3s ease; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .pulse { animation: pulse 0.5s ease; }
+
+  .combo-text {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    color: #ffd200;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px; }
+    .mode-selector { grid-template-columns: repeat(2, 1fr); }
+    .game-text { font-size: 36px; }
+    .game-text.large { font-size: 48px; }
+  }
+
+  .share-area {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+  .share-area a { color: #ffd200; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🧠 脑力训练营</h1>
+  <p class="subtitle">每天几分钟，保持头脑敏锐</p>
+
+  <div class="stats">
+    <div class="stat-item"><div class="stat-label">总分</div><div class="stat-value" id="totalScore">0</div></div>
+    <div class="stat-item"><div class="stat-label">连续答对</div><div class="stat-value" id="streak">0</div></div>
+    <div class="stat-item"><div class="stat-label">最高分</div><div class="stat-value" id="bestScore">0</div></div>
+  </div>
+
+  <div class="mode-selector">
+    <button class="mode-btn active" data-mode="digit"><span class="icon">🔢</span><span class="label">数字记忆</span></button>
+    <button class="mode-btn" data-mode="math"><span class="icon">🧮</span><span class="label">速算挑战</span></button>
+    <button class="mode-btn" data-mode="stroop"><span class="icon">🎨</span><span class="label">颜色干扰</span></button>
+    <button class="mode-btn" data-mode="memory"><span class="icon">🃏</span><span class="label">记忆翻牌</span></button>
+    <button class="mode-btn" data-mode="sequence"><span class="icon">💡</span><span class="label">序列记忆</span></button>
+    <button class="mode-btn" data-mode="reaction"><span class="icon">⚡</span><span class="label">反应速度</span></button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="game-area" id="gameArea">
+    <div id="gameContent">
+      <div class="game-text" style="font-size:22px;font-weight:400;">选择一个模式开始训练</div>
+      <div class="game-hint">点击上方按钮切换游戏</div>
+    </div>
+  </div>
+
+  <div class="share-area">
+    💡 将此文件分享给好友，对方用浏览器打开即可一起训练！
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const state = {
+  mode: 'digit',
+  score: 0,
+  totalScore: 0,
+  streak: 0,
+  bestScore: parseInt(localStorage.getItem('brainTrainBest') || '0'),
+  round: 0,
+  maxRounds: 10,
+  isPlaying: false,
+  isWaiting: false,
+};
+
+// ============ DOM REFS ============
+const $ = id => document.getElementById(id);
+const gameContent = $('gameContent');
+const totalScoreEl = $('totalScore');
+const streakEl = $('streak');
+const bestScoreEl = $('bestScore');
+const progressFill = $('progressFill');
+bestScoreEl.textContent = state.bestScore;
+
+// ============ MODE SWITCH ============
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    resetGame();
+    showModeIntro();
+  });
+});
+
+function showModeIntro() {
+  const intros = {
+    digit: '<div class="game-text" style="font-size:22px;font-weight:400;">记忆数字序列</div><div class="game-hint">屏幕上会出现一串数字，记住它们并正确输入</div><button class="btn" onclick="startDigit()">开始训练</button>',
+    math: '<div class="game-text" style="font-size:22px;font-weight:400;">快速算术挑战</div><div class="game-hint">在限定时间内算出正确答案</div><button class="btn" onclick="startMath()">开始训练</button>',
+    stroop: '<div class="game-text" style="font-size:22px;font-weight:400;">颜色干扰测试</div><div class="game-hint">说出文字的颜色，忽略文字本身的意思</div><button class="btn" onclick="startStroop()">开始训练</button>',
+    memory: '<div class="game-text" style="font-size:22px;font-weight:400;">记忆翻牌</div><div class="game-hint">记住卡片位置，翻出所有配对</div><button class="btn" onclick="startMemory()">开始训练</button>',
+    sequence: '<div class="game-text" style="font-size:22px;font-weight:400;">序列记忆</div><div class="game-hint">记住亮起的顺序，然后依次点击</div><button class="btn" onclick="startSequence()">开始训练</button>',
+    reaction: '<div class="game-text" style="font-size:22px;font-weight:400;">反应速度测试</div><div class="game-hint">等背景变绿后尽快点击</div><button class="btn" onclick="startReaction()">开始训练</button>',
+  };
+  gameContent.innerHTML = intros[state.mode];
+}
+
+function resetGame() {
+  state.round = 0;
+  state.score = 0;
+  state.isPlaying = false;
+  state.isWaiting = false;
+  progressFill.style.width = '0%';
+  updateStats();
+}
+
+function updateStats() {
+  totalScoreEl.textContent = state.totalScore;
+  streakEl.textContent = state.streak;
+}
+
+function updateProgress() {
+  const pct = (state.round / state.maxRounds) * 100;
+  progressFill.style.width = Math.min(pct, 100) + '%';
+}
+
+function addScore(pts) {
+  state.score += pts;
+  state.totalScore += pts;
+  state.streak++;
+  if (state.totalScore > state.bestScore) {
+    state.bestScore = state.totalScore;
+    localStorage.setItem('brainTrainBest', state.bestScore);
+    bestScoreEl.textContent = state.bestScore;
+  }
+  updateStats();
+}
+
+function showResult() {
+  const pct = Math.round((state.score / (state.maxRounds * 10)) * 100);
+  let msg, emoji;
+  if (pct >= 90) { emoji = '🏆'; msg = '大师级别！'; }
+  else if (pct >= 70) { emoji = '👏'; msg = '非常棒！'; }
+  else if (pct >= 50) { emoji = '👍'; msg = '不错，继续加油！'; }
+  else { emoji = '💪'; msg = '再来一次吧！'; }
+  gameContent.innerHTML = `
+    <div class="result-overlay show fade-in">
+      <div style="font-size:48px;">${emoji}</div>
+      <div class="result-score">${state.score}</div>
+      <div class="result-msg">${msg}</div>
+      <div class="result-detail">正确率 ${pct}% · 连续答对 ${state.streak} 次</div>
+      <button class="btn" onclick="showModeIntro()">再来一次</button>
+      <button class="btn secondary" onclick="switchRandomMode()" style="margin-left:8px;">换个模式</button>
+    </div>
+  `;
+}
+
+function switchRandomMode() {
+  const modes = ['digit','math','stroop','memory','sequence','reaction'];
+  const next = modes.filter(m => m !== state.mode);
+  const pick = next[Math.floor(Math.random() * next.length)];
+  document.querySelector(`[data-mode="${pick}"]`).click();
+}
+
+// ============ DIGIT MEMORY ============
+let digitSequence = [];
+let digitTimer = null;
+
+function startDigit() {
+  resetGame();
+  state.isPlaying = true;
+  state.maxRounds = 8;
+  nextDigitRound();
+}
+
+function nextDigitRound() {
+  if (state.round >= state.maxRounds) { showResult(); return; }
+  state.round++;
+  updateProgress();
+  const len = 3 + state.round;
+  digitSequence = Array.from({length: len}, () => Math.floor(Math.random() * 10));
+  gameContent.innerHTML = `<div class="game-text large fade-in">${digitSequence.join(' ')}</div>`;
+  state.isWaiting = true;
+
+  const showTime = Math.max(1000, 3000 - state.round * 150);
+  clearTimeout(digitTimer);
+  digitTimer = setTimeout(() => {
+    if (!state.isWaiting) return;
+    gameContent.innerHTML = `
+      <div class="game-hint">输入你记住的数字：</div>
+      <input type="text" id="digitInput" maxlength="${len}" autofocus>
+      <button class="btn" onclick="checkDigit()">确认</button>
+    `;
+    setTimeout(() => {
+      const inp = document.getElementById('digitInput');
+      if (inp) inp.focus();
+    }, 100);
+    state.isWaiting = false;
+  }, showTime);
+}
+
+function checkDigit() {
+  const inp = document.getElementById('digitInput');
+  if (!inp) return;
+  const val = inp.value.trim();
+  const correct = digitSequence.join('');
+  if (val === correct) {
+    addScore(10 - state.round);
+    gameContent.innerHTML = `<div class="game-text" style="color:#4CAF50;">✓ 正确！</div>`;
+  } else {
+    state.streak = 0;
+    updateStats();
+    gameContent.innerHTML = `<div class="game-text" style="color:#f44336;font-size:24px;">✗ 答案是 ${correct}</div>`;
+  }
+  setTimeout(nextDigitRound, 1200);
+}
+
+// ============ MATH ============
+let mathAnswer = 0;
+let mathTimer = null;
+
+function startMath() {
+  resetGame();
+  state.isPlaying = true;
+  state.maxRounds = 10;
+  nextMathRound();
+}
+
+function nextMathRound() {
+  if (state.round >= state.maxRounds) { showResult(); return; }
+  state.round++;
+  updateProgress();
+  const ops = ['+', '-', '×'];
+  const op = ops[Math.floor(Math.random() * ops.length)];
+  let a, b;
+  switch(op) {
+    case '+': a = rand(10, 99); b = rand(10, 99); mathAnswer = a + b; break;
+    case '-': a = rand(20, 99); b = rand(10, a); mathAnswer = a - b; break;
+    case '×': a = rand(2, 12); b = rand(2, 9); mathAnswer = a * b; break;
+  }
+  const display = `${a} ${op} ${b} = ?`;
+  gameContent.innerHTML = `
+    <div class="game-text small fade-in">第 ${state.round} 题</div>
+    <div class="game-text" style="margin:10px 0;">${display}</div>
+    <input type="number" id="mathInput" autofocus>
+    <button class="btn" onclick="checkMath()">确认</button>
+    <div class="game-hint">限时 8 秒</div>
+  `;
+  setTimeout(() => {
+    const inp = document.getElementById('mathInput');
+    if (inp) inp.focus();
+  }, 100);
+  clearTimeout(mathTimer);
+  mathTimer = setTimeout(() => {
+    checkMath(true);
+  }, 8000);
+}
+
+function checkMath(timeout) {
+  clearTimeout(mathTimer);
+  const inp = document.getElementById('mathInput');
+  if (!inp) return;
+  if (timeout) {
+    state.streak = 0; updateStats();
+    gameContent.innerHTML = `<div class="game-text" style="color:#f44336;font-size:24px;">超时！答案是 ${mathAnswer}</div>`;
+    setTimeout(nextMathRound, 1200);
+    return;
+  }
+  const val = parseInt(inp.value);
+  if (val === mathAnswer) {
+    addScore(10);
+    gameContent.innerHTML = `<div class="game-text" style="color:#4CAF50;">✓ 正确！</div>`;
+  } else {
+    state.streak = 0; updateStats();
+    gameContent.innerHTML = `<div class="game-text" style="color:#f44336;font-size:24px;">✗ 答案是 ${mathAnswer}</div>`;
+  }
+  setTimeout(nextMathRound, 1200);
+}
+
+// ============ STROOP ============
+const STROOP_COLORS = ['红', '蓝', '绿', '黄', '紫'];
+const STROOP_COLOR_MAP = { '红': '#f44336', '蓝': '#2196F3', '绿': '#4CAF50', '黄': '#ffd200', '紫': '#9C27B0' };
+let stroopRounds = [];
+
+function startStroop() {
+  resetGame();
+  state.isPlaying = true;
+  state.maxRounds = 10;
+  stroopRounds = [];
+  for (let i = 0; i < state.maxRounds; i++) {
+    const word = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+    let availableColors = STROOP_COLORS.filter(c => c !== word);
+    const color = availableColors[Math.floor(Math.random() * availableColors.length)];
+    stroopRounds.push({ word, color });
+  }
+  nextStroopRound();
+}
+
+function nextStroopRound() {
+  if (state.round >= state.maxRounds) { showResult(); return; }
+  const data = stroopRounds[state.round];
+  state.round++;
+  updateProgress();
+  gameContent.innerHTML = `
+    <div class="game-text small">文字的颜色是什么？</div>
+    <div class="game-text large fade-in" style="color:${STROOP_COLOR_MAP[data.color]};">${data.word}</div>
+    <div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;justify-content:center;">
+      ${STROOP_COLORS.map(c => `<button class="btn" style="${c === data.color ? '' : 'background:rgba(255,255,255,0.1);color:#fff;'}" onclick="checkStroop('${c}')">${c}</button>`).join('')}
+    </div>
+  `;
+}
+
+function checkStroop(color) {
+  const idx = state.round - 1;
+  const data = stroopRounds[idx];
+  if (data && color === data.color) {
+    addScore(10);
+    gameContent.innerHTML = `<div class="game-text" style="color:#4CAF50;">✓ 正确！</div>`;
+  } else {
+    state.streak = 0; updateStats();
+    gameContent.innerHTML = `<div class="game-text" style="color:#f44336;font-size:24px;">✗ 颜色是 ${data.color}</div>`;
+  }
+  setTimeout(nextStroopRound, 1000);
+}
+
+// ============ MEMORY MATCH ============
+const MATCH_EMOJIS = ['🐶','🐱','🐼','🐨','🦊','🐰','🐸','🦁'];
+let matchCards = [];
+let matchFlipped = [];
+let matchLocked = false;
+let matchMatched = [];
+
+function startMemory() {
+  resetGame();
+  state.isPlaying = true;
+  state.maxRounds = 1;
+  state.round = 1;
+  updateProgress();
+  matchMatched = [];
+  matchFlipped = [];
+  matchLocked = false;
+
+  let emojis = [...MATCH_EMOJIS, ...MATCH_EMOJIS];
+  for (let i = emojis.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [emojis[i], emojis[j]] = [emojis[j], emojis[i]];
+  }
+  matchCards = emojis;
+
+  const cols = 4;
+  gameContent.innerHTML = `
+    <div class="game-hint">找出所有配对</div>
+    <div class="grid grid-4" style="max-width:360px;margin:10px auto;">
+      ${matchCards.map((emoji, i) => `<div class="card" data-i="${i}" onclick="flipCard(${i})">${0}</div>`).join('')}
+    </div>
+    <div class="game-hint" id="matchStatus">已配对: 0 / ${MATCH_EMOJIS.length}</div>
+  `;
+  // show all cards briefly
+  document.querySelectorAll('.card').forEach(el => {
+    const i = parseInt(el.dataset.i);
+    el.textContent = matchCards[i];
+    el.classList.add('flipped');
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.card').forEach(el => {
+      el.textContent = '?';
+      el.classList.remove('flipped');
+    });
+    state.isWaiting = true;
+  }, 2000);
+  state.matchMoves = 0;
+}
+
+function flipCard(i) {
+  if (matchLocked || !state.isWaiting) return;
+  if (matchMatched.includes(i)) return;
+  if (matchFlipped.includes(i)) return;
+  if (matchFlipped.length >= 2) return;
+
+  const el = document.querySelector(`[data-i="${i}"]`);
+  el.textContent = matchCards[i];
+  el.classList.add('flipped');
+  matchFlipped.push(i);
+
+  if (matchFlipped.length === 2) {
+    state.matchMoves++;
+    matchLocked = true;
+    const [a, b] = matchFlipped;
+    if (matchCards[a] === matchCards[b]) {
+      matchMatched.push(a, b);
+      document.querySelectorAll(`[data-i="${a}"], [data-i="${b}"]`).forEach(e => {
+        e.classList.add('matched');
+      });
+      document.getElementById('matchStatus').textContent = `已配对: ${matchMatched.length/2} / ${MATCH_EMOJIS.length}`;
+      matchFlipped = [];
+      matchLocked = false;
+      if (matchMatched.length === matchCards.length) {
+        const bonus = Math.max(10, 30 - state.matchMoves * 2);
+        addScore(bonus);
+        gameContent.innerHTML = `<div class="game-text" style="font-size:24px;">🎉 全部配对成功！<br><span style="font-size:18px;">用了 ${state.matchMoves} 步 · +${bonus}分</span></div>`;
+        setTimeout(showResult, 2000);
+      }
+    } else {
+      setTimeout(() => {
+        document.querySelectorAll(`[data-i="${a}"], [data-i="${b}"]`).forEach(e => {
+          e.textContent = '?';
+          e.classList.remove('flipped');
+        });
+        matchFlipped = [];
+        matchLocked = false;
+      }, 800);
+    }
+  }
+}
+
+// ============ SEQUENCE MEMORY ============
+const SEQ_COLORS = ['#f44336','#2196F3','#4CAF50','#ffd200'];
+let seqPattern = [];
+let seqPlayerIdx = 0;
+let seqShowing = false;
+
+function startSequence() {
+  resetGame();
+  state.isPlaying = true;
+  state.maxRounds = 10;
+  seqPattern = [];
+  nextSeqRound();
+}
+
+function nextSeqRound() {
+  if (state.round >= state.maxRounds) { showResult(); return; }
+  state.round++;
+  updateProgress();
+  seqPattern.push(Math.floor(Math.random() * 4));
+  seqPlayerIdx = 0;
+
+  gameContent.innerHTML = `
+    <div class="game-hint">记住亮起的顺序</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:220px;margin:10px auto;">
+      ${SEQ_COLORS.map((c, i) => `<div id="seqBtn${i}" class="color-btn" style="background:${c};opacity:0.3;"></div>`).join('')}
+    </div>
+    <div class="game-hint" id="seqStatus">序列长度: ${seqPattern.length}</div>
+  `;
+
+  seqShowing = true;
+  let i = 0;
+  const showNext = () => {
+    if (i >= seqPattern.length) {
+      seqShowing = false;
+      document.getElementById('seqStatus').textContent = '现在轮到你了，按相同顺序点击！';
+      SEQ_COLORS.forEach((_, idx) => {
+        document.getElementById(`seqBtn${idx}`).style.opacity = '0.3';
+      });
+      state.isWaiting = true;
+      return;
+    }
+    const idx = seqPattern[i];
+    const el = document.getElementById(`seqBtn${idx}`);
+    el.style.opacity = '1';
+    setTimeout(() => {
+      el.style.opacity = '0.3';
+      i++;
+      setTimeout(showNext, 200);
+    }, 500);
+  };
+  setTimeout(showNext, 500);
+}
+
+// Sequence click is delegated
+document.addEventListener('click', e => {
+  const el = e.target.closest('.color-btn');
+  if (!el || seqShowing || !state.isWaiting) return;
+  const idx = parseInt(el.id.replace('seqBtn', ''));
+  if (idx !== seqPattern[seqPlayerIdx]) {
+    state.streak = 0; updateStats();
+    gameContent.innerHTML = `<div class="game-text" style="color:#f44336;font-size:24px;">✗ 顺序错误</div>`;
+    state.isWaiting = false;
+    setTimeout(nextSeqRound, 1200);
+    return;
+  }
+  seqPlayerIdx++;
+  if (seqPlayerIdx === seqPattern.length) {
+    addScore(10);
+    gameContent.innerHTML = `<div class="game-text" style="color:#4CAF50;">✓ 正确！</div>`;
+    state.isWaiting = false;
+    setTimeout(nextSeqRound, 1000);
+  }
+});
+
+// ============ REACTION TIME ============
+let reactionTimer = null;
+let reactionStart = 0;
+let reactionWaitingGreen = false;
+let reactionResults = [];
+
+function startReaction() {
+  resetGame();
+  state.isPlaying = true;
+  state.maxRounds = 5;
+  reactionResults = [];
+  nextReactionRound();
+}
+
+function nextReactionRound() {
+  if (state.round >= state.maxRounds) {
+    const avg = Math.round(reactionResults.reduce((a,b) => a+b, 0) / reactionResults.length);
+    gameContent.innerHTML = `
+      <div class="result-overlay show fade-in">
+        <div style="font-size:48px;">⚡</div>
+        <div class="result-score">${avg}ms</div>
+        <div class="result-msg">平均反应时间</div>
+        <div class="result-detail">
+          ${reactionResults.map((r, i) => `第${i+1}次: ${r}ms`).join(' · ')}
+          ${avg < 200 ? '<br>🏆 超快反应！' : avg < 300 ? '<br>👏 很快！' : avg < 400 ? '<br>👍 不错！' : '<br>💪 继续练习！'}
+        </div>
+        <button class="btn" onclick="showModeIntro()">再来一次</button>
+      </div>
+    `;
+    return;
+  }
+  state.round++;
+  updateProgress();
+
+  gameContent.innerHTML = `
+    <div class="reaction-box" id="reactionBox" style="background:#333;color:#888;">
+      等待绿色...
+    </div>
+    <div class="game-hint">绿色出现时尽快点击</div>
+  `;
+  reactionWaitingGreen = false;
+
+  const delay = 1000 + Math.random() * 3000;
+  clearTimeout(reactionTimer);
+  reactionTimer = setTimeout(() => {
+    const box = document.getElementById('reactionBox');
+    if (!box) return;
+    box.style.background = '#4CAF50';
+    box.style.color = '#fff';
+    box.textContent = '点击！';
+    reactionStart = Date.now();
+    reactionWaitingGreen = true;
+  }, delay);
+}
+
+document.addEventListener('click', e => {
+  const box = e.target.closest('#reactionBox');
+  if (!box) return;
+  if (!reactionWaitingGreen) return;
+  const elapsed = Date.now() - reactionStart;
+  reactionResults.push(elapsed);
+  let color = '#4CAF50';
+  if (elapsed < 200) color = '#ffd200';
+  else if (elapsed > 500) color = '#f44336';
+  gameContent.innerHTML = `
+    <div class="game-text" style="font-size:36px;color:${color};">${elapsed}ms</div>
+    <div class="game-hint">${elapsed < 200 ? '超快！' : elapsed < 300 ? '很快！' : elapsed < 400 ? '不错' : '还可以更快'}</div>
+  `;
+  reactionWaitingGreen = false;
+  clearTimeout(reactionTimer);
+  setTimeout(nextReactionRound, 1500);
+});
+
+// handle premature click
+document.addEventListener('click', e => {
+  const box = e.target.closest('#reactionBox');
+  if (!box) return;
+  if (state.mode !== 'reaction' || !state.isPlaying) return;
+  if (!reactionWaitingGreen && document.getElementById('reactionBox')) {
+    const el = document.getElementById('reactionBox');
+    if (el && el.textContent !== '点击！') {
+      el.style.background = '#f44336';
+      el.textContent = '别急！等待绿色...';
+      clearTimeout(reactionTimer);
+      setTimeout(nextReactionRound, 1500);
+    }
+  }
+});
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (state.mode === 'digit') checkDigit();
+    if (state.mode === 'math') checkMath();
+  }
+  if (e.key === ' ' && state.mode === 'reaction') {
+    e.preventDefault();
+  }
+});
+
+// ============ INIT ============
+showModeIntro();
+</script>
+</body>
+</html>
